@@ -17,7 +17,8 @@ class Retriever:
         self,
         question: str,
         top_k : int = config.TOP_K,
-        document_name: str | None = None
+        document_name: str | None = None,
+        document_id: str | None = None
     ):
         
         if not question or not question.strip():
@@ -33,7 +34,8 @@ class Retriever:
         results = self.vector_store.search(
             query_embedding= query_embedding,
             n_results= top_k,
-            document_name= document_name
+            document_name= document_name,
+            document_id= document_id
         )
         
         return results

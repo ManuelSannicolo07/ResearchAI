@@ -26,7 +26,7 @@ class ResearchAssistant:
         self.generator = GeminiGenerator()
 
 
-    def ask(self, question: str, top_k: int = config.TOP_K, document_name: str | None = None) -> dict:
+    def ask(self, question: str, top_k: int = config.TOP_K, document_name: str | None = None, document_id: str | None = None) -> dict:
         if not question or not question.strip():
             raise ValueError("Question cannot be empty.")
         
@@ -34,7 +34,8 @@ class ResearchAssistant:
         retrieved_chunks = self.retriever.retrieve(
             question= question,
             top_k= top_k,
-            document_name= document_name
+            document_name= document_name,
+            document_id=document_id
         )
         
         #build context
@@ -54,15 +55,14 @@ class ResearchAssistant:
         for i, chunk in enumerate(retrieved_chunks, start = 1):
 
             source = {
-                "source_id": f"SOURCE {i}",
+                "source_id": str(i),
                 "document_name": chunk["metadata"]["document_name"],
                 "page_number": chunk["metadata"]["page_number"],
                 "chunk_id": chunk["chunk_id"],
                 "distance": chunk["distance"]
             }
 
-            if source not in sources:
-                sources.append(source)
+            sources.append(source)
 
         return {
             "question": question,

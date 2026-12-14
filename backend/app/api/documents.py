@@ -8,6 +8,7 @@ from app.services.assistant_instance import assistant
 from app.schemas.documents import DocumentUploadResponse, DocumentListResponse
 
 
+
 router = APIRouter(
     prefix="/documents",
     tags=["Documents"]
@@ -95,6 +96,7 @@ def get_documents():
 @router.delete("/{document_id}")
 def delete_document(document_id: str):
 
+    # Check whether the document exists
     documents = assistant.vector_store.list_documents()
 
     document_exists = any(
@@ -108,7 +110,21 @@ def delete_document(document_id: str):
             detail="Document not found."
         )
 
+    # Delete vector chunks
     assistant.vector_store.delete_document(document_id)
+
+    # Delete physical PDF
+    project_root = Path(__file__).resolve().parents[3]
+
+    file_path = (
+        project_root
+        / "storage"
+        / "uploads"
+        / f"{document_id}.pdf"
+    )
+
+    if file_path.exists():
+        file_path.unlink()
 
     return {
         "message": "Document deleted successfully.",

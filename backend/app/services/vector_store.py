@@ -81,48 +81,40 @@ class VectorStore:
         
     
     def search(
-        self,
-        query_embedding,
-        n_results: int = 5,
-        document_name: str | None = None
-    ) -> list[dict]:
-        
-        """
-        Retrieve the most semantically relevant chunks
-        """
-        
-        
+    self,
+    query_embedding,
+    n_results: int = 5,
+    document_name: str | None = None,
+    document_id: str | None = None
+) -> list[dict]:
+
         if n_results <= 0:
             raise ValueError("n_results must be positive.")
-        
-        if self.collection.count() == 0:
+
+        total_count = self.collection.count()
+
+        if total_count == 0:
             return []
 
-        # Limit the requested results to available records
-        n_results = min(
-            n_results,
-            self.collection.count()
-        )
-
-
-        #optional document filtering
+        # Build document filter
         where = None
-        
-        if document_name:
+
+        if document_id:
+            where = {"document_id": document_id}
+        elif document_name:
             where = {"document_name": document_name}
-        
+
+        # Limit results to the total number of available chunks
+        n_results = min(n_results, total_count)
+
         results = self.collection.query(
-            query_embeddings=[
-                query_embedding.tolist()
-            ],
-            n_results = n_results,
-            where = where
+            query_embeddings=[query_embedding.tolist()],
+            n_results=n_results,
+            where=where
         )
-        
-        
-        #convert ChromaDB output into a simpler structure
+
         retrieved_chunks = []
-        
+
         for i in range(len(results["ids"][0])):
             retrieved_chunks.append({
                 "chunk_id": results["ids"][0][i],
@@ -130,7 +122,7 @@ class VectorStore:
                 "metadata": results["metadatas"][0][i],
                 "distance": results["distances"][0][i]
             })
-        
+
         return retrieved_chunks
     
     def delete_document(self, document_id: str) -> None:

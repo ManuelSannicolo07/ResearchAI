@@ -9,6 +9,7 @@ class ChatRequest(BaseModel):
         description="Question asked by the user"
     )
 
+    document_id: str | None = None
     document_name: str | None = None
 
     top_k: int = Field(
