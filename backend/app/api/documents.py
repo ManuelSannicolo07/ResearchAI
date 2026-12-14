@@ -130,3 +130,25 @@ def delete_document(document_id: str):
         "message": "Document deleted successfully.",
         "document_id": document_id
     }
+    
+    
+@router.get("/{document_id}", response_model=DocumentListResponse)
+def get_document(document_id: str):
+
+    documents = assistant.vector_store.list_documents()
+
+    document = next(
+        (
+            item for item in documents
+            if item["document_id"] == document_id
+        ),
+        None
+    )
+
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
+        )
+
+    return document

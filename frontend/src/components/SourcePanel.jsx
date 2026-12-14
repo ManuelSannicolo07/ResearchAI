@@ -1,0 +1,64 @@
+
+import { FileSearch, PanelLeftClose, Sparkles } from 'lucide-react'
+
+function SourcePanel({ documents, onClose }) {
+  return (
+    <aside className="sources-panel">
+      <div className="sources-header">
+        <div>
+          <span className="panel-eyebrow">KNOWLEDGE BASE</span>
+          <h3>Sources</h3>
+        </div>
+
+        <button
+          className="icon-button"
+          onClick={onClose}
+          title="Close sources panel"
+        >
+          <PanelLeftClose size={17} />
+        </button>
+      </div>
+
+      <div className="sources-empty">
+        <div className="sources-empty-icon">
+          <FileSearch size={22} />
+        </div>
+
+        <strong>No sources yet</strong>
+        <p>
+          When you ask a question, the relevant document passages
+          will appear here.
+        </p>
+      </div>
+
+      <div className="sources-info">
+        <div className="sources-info-icon">
+          <Sparkles size={15} />
+        </div>
+
+        <div>
+          <strong>Evidence-first answers</strong>
+          <p>
+            Every response will be connected to the documents
+            it draws from.
+          </p>
+        </div>
+      </div>
+
+      <div className="library-summary">
+        <span className="panel-eyebrow">YOUR LIBRARY</span>
+
+        <div className="summary-number">
+          {documents.length}
+          <span> documents indexed</span>
+        </div>
+
+        <div className="summary-detail">
+          Ready to search across your knowledge base.
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+export default SourcePanel
