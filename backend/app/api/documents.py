@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -5,8 +6,13 @@ from fastapi import APIRouter, UploadFile, File, HTTPException
 
 import app.config as config
 from app.services.assistant_instance import assistant
-from app.schemas.documents import DocumentUploadResponse, DocumentListResponse
+from app.schemas.documents import (
+    DocumentUploadResponse,
+    DocumentListResponse,
+)
 
+from uuid import UUID
+from fastapi.responses import FileResponse
 
 
 router = APIRouter(
@@ -15,43 +21,52 @@ router = APIRouter(
 )
 
 
+def get_upload_directory() -> Path:
+    project_root = Path(__file__).resolve().parents[3]
+    upload_directory = project_root / "storage" / "uploads"
+    upload_directory.mkdir(parents=True, exist_ok=True)
+    return upload_directory
+
+
 @router.post(
     "/upload",
     response_model=DocumentUploadResponse
 )
-
-
 async def upload_document(file: UploadFile = File(...)):
+
     if not file.filename:
         raise HTTPException(
-            status_code= 400,
-            detail= "Filename is missing"
+            status_code=400,
+            detail="Filename is missing."
         )
-    
-    document_id = str(uuid4())
-    document_name = Path(file.filename.replace("\\", "/")).name
-    
+
+    document_name = Path(
+        file.filename.replace("\\", "/")
+    ).name
+
     if Path(document_name).suffix.lower() != ".pdf":
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are supported"
+            detail="Only PDF files are supported."
         )
-    
+
     max_size = config.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     content = await file.read(max_size + 1)
-    
+
     if len(content) > max_size:
         raise HTTPException(
-            status_code= 413,
-            detail = f"File exceeds the {config.MAX_UPLOAD_SIZE_MB} MB limit"
+            status_code=413,
+            detail=f"File exceeds the {config.MAX_UPLOAD_SIZE_MB} MB limit."
         )
-    
-    project_root = Path(__file__).resolve().parents[3]
-    upload_directory = project_root / "storage" / "uploads"
-    upload_directory.mkdir(parents=True, exist_ok=True)
-    
-    # Use a unique disk filename to avoid overwriting uploaded files
-    file_path = upload_directory / f"{uuid4().hex}.pdf"
+
+    # Generate a unique document ID
+    document_id = str(uuid4())
+
+    upload_directory = get_upload_directory()
+
+    # Use the document ID as the physical filename
+    file_path = upload_directory / f"{document_id}.pdf"
+
     file_path.write_bytes(content)
 
     try:
@@ -81,8 +96,9 @@ async def upload_document(file: UploadFile = File(...)):
             status_code=500,
             detail="Document processing failed."
         ) from error
-        
-        
+
+    finally:
+        await file.close()
 
 
 @router.get(
@@ -93,46 +109,10 @@ def get_documents():
     return assistant.vector_store.list_documents()
 
 
-@router.delete("/{document_id}")
-def delete_document(document_id: str):
-
-    # Check whether the document exists
-    documents = assistant.vector_store.list_documents()
-
-    document_exists = any(
-        document["document_id"] == document_id
-        for document in documents
-    )
-
-    if not document_exists:
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found."
-        )
-
-    # Delete vector chunks
-    assistant.vector_store.delete_document(document_id)
-
-    # Delete physical PDF
-    project_root = Path(__file__).resolve().parents[3]
-
-    file_path = (
-        project_root
-        / "storage"
-        / "uploads"
-        / f"{document_id}.pdf"
-    )
-
-    if file_path.exists():
-        file_path.unlink()
-
-    return {
-        "message": "Document deleted successfully.",
-        "document_id": document_id
-    }
-    
-    
-@router.get("/{document_id}", response_model=DocumentListResponse)
+@router.get(
+    "/{document_id}",
+    response_model=DocumentListResponse
+)
 def get_document(document_id: str):
 
     documents = assistant.vector_store.list_documents()
@@ -152,3 +132,61 @@ def get_document(document_id: str):
         )
 
     return document
+
+
+@router.get("/{document_id}/file")
+def get_document_file(document_id: str):
+    try:
+        UUID(document_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid document ID."
+        )
+
+    file_path = get_upload_directory() / f"{document_id}.pdf"
+
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="PDF file not found."
+        )
+
+    return FileResponse(
+        path=file_path,
+        media_type="application/pdf",
+        filename=file_path.name,
+        content_disposition_type="inline"
+    )
+
+
+@router.delete("/{document_id}")
+def delete_document(document_id: str):
+
+    documents = assistant.vector_store.list_documents()
+
+    document_exists = any(
+        item["document_id"] == document_id
+        for item in documents
+    )
+
+    if not document_exists:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
+        )
+
+    # Delete vector chunks from ChromaDB
+    assistant.vector_store.delete_document(document_id)
+
+    # Delete the corresponding physical PDF
+    upload_directory = get_upload_directory()
+    file_path = upload_directory / f"{document_id}.pdf"
+
+    if file_path.exists():
+        file_path.unlink()
+
+    return {
+        "message": "Document deleted successfully.",
+        "document_id": document_id
+    }

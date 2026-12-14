@@ -1,7 +1,7 @@
 
-import { FileSearch, PanelLeftClose, Sparkles } from 'lucide-react'
+import { FileSearch, PanelLeftClose, Sparkles, FileText } from 'lucide-react'
 
-function SourcePanel({ documents, onClose }) {
+function SourcePanel({ documents, activeSources = [], onClose }) {
   return (
     <aside className="sources-panel">
       <div className="sources-header">
@@ -19,40 +19,59 @@ function SourcePanel({ documents, onClose }) {
         </button>
       </div>
 
-      <div className="sources-empty">
-        <div className="sources-empty-icon">
-          <FileSearch size={22} />
+      {activeSources.length === 0 ? (
+        <div className="sources-empty">
+          <div className="sources-empty-icon">
+            <FileSearch size={22} />
+          </div>
+          <strong>No sources yet</strong>
+          <p>
+            When you ask a question, the relevant document passages
+            will appear here.
+          </p>
         </div>
+      ) : (
+        <div className="active-sources">
+          <span className="panel-eyebrow">
+            RETRIEVED PASSAGES ({activeSources.length})
+          </span>
 
-        <strong>No sources yet</strong>
-        <p>
-          When you ask a question, the relevant document passages
-          will appear here.
-        </p>
-      </div>
+          {activeSources.map((source) => (
+            <div className="active-source-card" key={source.source_id}>
+              <div className="active-source-top">
+                <FileText size={16} />
+                <span>Source {source.source_id}</span>
+              </div>
+
+              <strong>{source.document_name}</strong>
+
+              <span className="active-source-page">
+                Page {source.page_number}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="sources-info">
         <div className="sources-info-icon">
           <Sparkles size={15} />
         </div>
-
         <div>
           <strong>Evidence-first answers</strong>
           <p>
-            Every response will be connected to the documents
-            it draws from.
+            Every response is connected to the document passages
+            retrieved by the system.
           </p>
         </div>
       </div>
 
       <div className="library-summary">
         <span className="panel-eyebrow">YOUR LIBRARY</span>
-
         <div className="summary-number">
           {documents.length}
           <span> documents indexed</span>
         </div>
-
         <div className="summary-detail">
           Ready to search across your knowledge base.
         </div>

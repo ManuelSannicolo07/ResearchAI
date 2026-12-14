@@ -50,6 +50,17 @@
   margin-left: auto;
 }
 
+.sidebar-empty {
+  padding: 12px;
+  color: #888899;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sidebar-error {
+  color: #f87171;
+}
+
 .new-chat-button {
   display: flex;
   align-items: center;
@@ -955,3 +966,142 @@
     display: none;
   }
 }
+
+.upload-error {
+  position: fixed;
+  bottom: 24px;
+  left: 290px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #351c25;
+  border: 1px solid #783b4a;
+  border-radius: 10px;
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+.upload-error button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+
+
+
+/* Message sources */
+
+.message-sources {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.message-sources-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: #a78bfa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.message-sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.message-source {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 260px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #85849a;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.message-source:hover {
+  background: rgba(167, 139, 250, 0.07);
+  border-color: rgba(167, 139, 250, 0.25);
+}
+
+.source-document-icon {
+  display: flex;
+  align-items: center;
+  color: #a78bfa;
+}
+
+.source-document-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.source-document-name {
+  overflow: hidden;
+  color: #d5d3e2;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-document-page {
+  color: #777589;
+  font-size: 10px;
+}
+
+
+
+
+/* Active sources in sidebar */
+
+.active-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.active-source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.active-source-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a78bfa;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.active-source-card strong {
+  color: #d5d3e2;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.active-source-page {
+  color: #85849a;
+  font-size: 11px;
+}
+

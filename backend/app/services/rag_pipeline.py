@@ -52,16 +52,15 @@ class ResearchAssistant:
         sources = []
         
         
-        for i, chunk in enumerate(retrieved_chunks, start = 1):
-
+        for i, chunk in enumerate(retrieved_chunks, start=1):
             source = {
                 "source_id": str(i),
+                "document_id": chunk["metadata"]["document_id"],
                 "document_name": chunk["metadata"]["document_name"],
                 "page_number": chunk["metadata"]["page_number"],
                 "chunk_id": chunk["chunk_id"],
                 "distance": chunk["distance"]
             }
-
             sources.append(source)
 
         return {

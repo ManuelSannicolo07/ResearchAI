@@ -32,6 +32,14 @@ class ChatResponse(BaseModel):
     sources: list[SourceResponse]
     retrieved_chunks: int
 
+
+class SourceResponse(BaseModel):
+    source_id: str
+    document_id: str
+    document_name: str
+    page_number: int
+    chunk_id: str
+    distance: float
   
     
     
