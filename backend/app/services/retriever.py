@@ -1,6 +1,6 @@
 from app.services.embeddings import EmbeddingGenerator
 from app.services.vector_store import VectorStore
-from .. import config
+import app.config as config
 
 
 class Retriever:

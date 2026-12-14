@@ -1,6 +1,6 @@
 from sentence_transformers import SentenceTransformer
 import numpy as np
-from .. import config
+import app.config as config
 
 class EmbeddingGenerator:
     """

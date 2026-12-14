@@ -11,14 +11,17 @@ BATCH_SIZE = 32
 PATH_VECTOR_STORE = "../../storage/chroma"
 
 
+MAX_UPLOAD_SIZE_MB = 50
+
 #retriever
 TOP_K = 5
 
 
 #generator
-BASE_AI_MODEL = "gemini-3.5-flash-lite"
+BASE_AI_MODEL = "gemini-3.1-flash-lite"
 
 
+# MUST CONTAIN {context} and {question} !!!
 PROMPT = """
 You are ResearchAI, an AI research assistant.
 
@@ -48,3 +51,10 @@ USER QUESTION:
 ANSWER:
 """
 
+
+
+#schemas/chat
+
+DEFAULT_K = TOP_K
+GE = 1
+LE = 20

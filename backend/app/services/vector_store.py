@@ -1,6 +1,6 @@
 from pathlib import Path
 import chromadb
-from .. import config
+import app.config as config
 
 
 class VectorStore:
@@ -133,15 +133,9 @@ class VectorStore:
         
         return retrieved_chunks
     
-    def delete_document(self, document_name: str) -> None:
-        """
-        Delete all chunks belonging to a document
-        """
-        
+    def delete_document(self, document_id: str) -> None:
         self.collection.delete(
-            where = {
-                "document_name": document_name
-            }
+            where={"document_id": document_id}
         )
     
     def count(self) -> int:
@@ -150,3 +144,45 @@ class VectorStore:
         """
 
         return self.collection.count()
+    
+    def list_documents(self) -> list[dict]:
+
+        results = self.collection.get(
+            include=["metadatas"]
+        )
+
+        documents = {}
+
+        for metadata in results["metadatas"]:
+
+            if not metadata or "document_id" not in metadata:
+                continue
+
+            document_id = metadata["document_id"]
+
+            if document_id not in documents:
+                documents[document_id] = {
+                    "document_id": document_id,
+                    "document_name": metadata["document_name"],
+                    "pages": set(),
+                    "chunks_count": 0
+                }
+
+            documents[document_id]["pages"].add(
+                metadata["page_number"]
+            )
+
+            documents[document_id]["chunks_count"] += 1
+
+        output = []
+
+        for document in documents.values():
+
+            output.append({
+                "document_id": document["document_id"],
+                "document_name": document["document_name"],
+                "pages_count": len(document["pages"]),
+                "chunks_count": document["chunks_count"]
+            })
+
+        return output

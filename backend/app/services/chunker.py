@@ -1,4 +1,5 @@
-from .. import config 
+import app.config as config
+ 
 import tiktoken
 
 def chunk_text(text: str, chunk_size: int = config.CHUNK_SIZE, chunk_overlap: int = config.CHUNK_OVERLAP) -> list[str]:
@@ -58,7 +59,7 @@ def chunk_text(text: str, chunk_size: int = config.CHUNK_SIZE, chunk_overlap: in
     return chunks
 
 
-def chunk_pages(pages: list[dict], document_name: str, chunk_size: int = config.CHUNK_SIZE, chunk_overlap: int = config.CHUNK_OVERLAP) -> list[dict]:
+def chunk_pages(pages: list[dict], document_name: str, document_id: str, chunk_size: int = config.CHUNK_SIZE, chunk_overlap: int = config.CHUNK_OVERLAP) -> list[dict]:
     """
     Chunk extracted PDF pages while preserving source metadata
     
@@ -87,11 +88,16 @@ def chunk_pages(pages: list[dict], document_name: str, chunk_size: int = config.
         
         for chunk in page_chunks:
             
-            chunk_id = f"{document_name}_page_{page_number}_chunk_{len(all_chunks)}"
+            chunk_id = (
+                f"{document_id}_page_{page_number}_"
+                f"chunk_{len(all_chunks)}"
+            )
+            
             all_chunks.append({
                 "chunk_id": chunk_id,
                 "text": chunk,
                 "metadata": {
+                    "document_id": document_id,
                     "document_name": document_name,
                     "page_number": page_number
                 }

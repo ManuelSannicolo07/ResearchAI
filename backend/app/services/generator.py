@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from google import genai
-from .. import config
+import app.config as config
 
 
 load_dotenv()
@@ -38,7 +38,8 @@ class GeminiGenerator:
         
         response = self.client.interactions.create(
             model = self.model_name,
-            input = prompt
+            input = prompt,
+            store=False
         )
         
         answer = response.output_text
