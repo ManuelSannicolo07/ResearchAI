@@ -1,6 +1,5 @@
 
-import { useRef } from 'react'
-
+import { useRef, useState } from 'react'
 import {
   BrainCircuit,
   PanelLeftClose,
@@ -19,15 +18,63 @@ function Sidebar({
   documentsLoading,
   documentsError,
   uploadLoading,
+  deletingDocumentId,
   selectedDocument,
   setSelectedDocument,
   activeNav,
   setActiveNav,
   onNewResearch,
   onUploadDocument,
+  onDeleteDocument,
 }) {
   const fileInputRef = useRef(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortOrder, setSortOrder] = useState('name-asc')
 
+  const totalPages = documents.reduce(
+  (total, doc) => total + doc.pages,
+  0
+)
+
+const totalChunks = documents.reduce(
+  (total, doc) => total + doc.chunks,
+  0
+)
+
+  const filteredDocuments = documents
+  .filter((doc) =>
+    doc.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  )
+  .sort((a, b) => {
+    switch (sortOrder) {
+      case 'name-desc':
+        return b.name.localeCompare(a.name)
+
+      case 'pages-asc':
+        return a.pages - b.pages
+
+      case 'pages-desc':
+        return b.pages - a.pages
+
+      case 'date-newest':
+        return (b.uploadedAt
+          ? new Date(b.uploadedAt).getTime()
+          : 0) - (a.uploadedAt
+          ? new Date(a.uploadedAt).getTime()
+          : 0)
+
+      case 'date-oldest':
+        return (a.uploadedAt
+          ? new Date(a.uploadedAt).getTime()
+          : 0) - (b.uploadedAt
+          ? new Date(b.uploadedAt).getTime()
+          : 0)
+
+      case 'name-asc':
+      default:
+        return a.name.localeCompare(b.name)
+    }
+  })
   const navigationItems = [
     { name: 'Research', icon: MessageSquare },
     { name: 'Explore sources', icon: FileSearch },
@@ -51,7 +98,6 @@ function Sidebar({
     try {
       await onUploadDocument?.(file)
     } finally {
-      // Allow selecting the same file again
       event.target.value = ''
     }
   }
@@ -88,6 +134,8 @@ function Sidebar({
         <span className="shortcut">⌘ K</span>
       </button>
 
+      <div className="sidebar-scrollable">
+
       {/* Navigation */}
       <div className="sidebar-section">
         <div className="section-label">WORKSPACE</div>
@@ -122,9 +170,32 @@ function Sidebar({
         </div>
 
         <div className="library-search">
-          <Search size={14} />
-          <span>Find a document</span>
-        </div>
+
+          <div className="library-sort">
+  <span>Sort by</span>
+
+  <select
+    value={sortOrder}
+    onChange={(event) => setSortOrder(event.target.value)}
+  >
+    
+    <option value="name-asc">Name (A–Z)</option>
+    <option value="name-desc">Name (Z–A)</option>
+    <option value="pages-asc">Pages (ascending)</option>
+    <option value="pages-desc">Pages (descending)</option>
+    <option value="date-newest">Newest first</option>
+<option value="date-oldest">Oldest first</option>
+  </select>
+</div>
+  <Search size={14} />
+
+  <input
+    type="text"
+    placeholder="Find a document"
+    value={searchQuery}
+    onChange={(event) => setSearchQuery(event.target.value)}
+  />
+</div>
 
         {/* Hidden PDF input */}
         <input
@@ -137,31 +208,38 @@ function Sidebar({
 
         {/* Document list */}
         {documentsLoading ? (
-          <p className="sidebar-empty">
-            Loading documents...
-          </p>
-        ) : documentsError ? (
-          <p className="sidebar-empty sidebar-error">
-            Unable to load documents.
-          </p>
-        ) : documents.length === 0 ? (
-          <p className="sidebar-empty">
-            No documents yet. Upload your first PDF.
-          </p>
-        ) : (
-          documents.map((doc) => (
-            <DocumentItem
-              key={doc.id}
-              doc={doc}
-              selected={selectedDocument === doc.id}
-              onSelect={() =>
-                setSelectedDocument(
-                  selectedDocument === doc.id ? null : doc.id
-                )
-              }
-            />
-          ))
-        )}
+  <p className="sidebar-empty">
+    Loading documents...
+  </p>
+) : documentsError ? (
+  <p className="sidebar-empty sidebar-error">
+    Unable to load documents.
+  </p>
+) : documents.length === 0 ? (
+  <p className="sidebar-empty">
+    No documents yet. Upload your first PDF.
+  </p>
+) : filteredDocuments.length === 0 ? (
+  <p className="sidebar-empty">
+    No matching documents found.
+  </p>
+) : (
+  filteredDocuments.map((doc) => (
+    <DocumentItem
+      key={doc.id}
+      doc={doc}
+      selected={selectedDocument === doc.id}
+      deleting={deletingDocumentId === doc.id}
+      deletionInProgress={deletingDocumentId !== null}
+      onSelect={() =>
+        setSelectedDocument(
+          selectedDocument === doc.id ? null : doc.id
+        )
+      }
+      onDelete={onDeleteDocument}
+    />
+  ))
+)}
 
         {/* Upload button */}
         <button
@@ -183,23 +261,38 @@ function Sidebar({
           )}
         </button>
       </div>
+      </div>
 
       {/* Bottom section */}
       <div className="sidebar-bottom">
-        <div className="usage-card">
-          <div className="usage-top">
-            <span>Storage</span>
-            <span>{documents.length} documents</span>
-          </div>
+        
+<div className="usage-card">
+  <div className="usage-top">
+    <span>Library overview</span>
+    <span>{documents.length} documents</span>
+  </div>
 
-          <div className="usage-track">
-            <div className="usage-fill" />
-          </div>
+  <div className="usage-stats">
+    <div className="usage-stat">
+      <span className="usage-stat-value">{totalPages}</span>
+      <span className="usage-stat-label">Pages</span>
+    </div>
 
-          <span className="usage-caption">
-            Your research library is ready to grow.
-          </span>
-        </div>
+    <div className="usage-stat">
+      <span className="usage-stat-value">{totalChunks}</span>
+      <span className="usage-stat-label">Indexed chunks</span>
+    </div>
+  </div>
+
+  <div className="usage-track">
+    <div className="usage-fill" />
+  </div>
+
+  <span className="usage-caption">
+    Your research library is ready to grow.
+  </span>
+</div>
+
 
         <button
           className="nav-item settings-item"

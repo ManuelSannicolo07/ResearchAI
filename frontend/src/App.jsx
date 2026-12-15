@@ -6,7 +6,12 @@ import Sidebar from './components/Sidebar'
 import ChatWindow from './components/ChatWindow'
 import SourcePanel from './components/SourcePanel'
 
-import { getDocuments, uploadDocument, askQuestion } from './services/api'
+import {
+  getDocuments,
+  uploadDocument,
+  deleteDocument,
+  askQuestion,
+} from './services/api'
 
 import './App.css'
 
@@ -24,11 +29,25 @@ const initialMessages = [
   },
 ]
 
+function formatDocuments(documentList) {
+  return documentList.map((doc) => ({
+    id: doc.document_id,
+    name: doc.document_name ?? doc.name,
+    pages: doc.pages_count ?? doc.pages ?? 0,
+    chunks: doc.chunks_count ?? 0,
+    uploadedAt: doc.uploaded_at ?? null,
+    type: 'PDF',
+  }))
+}
+
 function App() {
   // Document management
   const [documents, setDocuments] = useState([])
   const [documentsLoading, setDocumentsLoading] = useState(true)
   const [documentsError, setDocumentsError] = useState(null)
+
+  const [uploadLoading, setUploadLoading] = useState(false)
+  const [uploadError, setUploadError] = useState(null)
 
   // Workspace state
   const [selectedDocument, setSelectedDocument] = useState(null)
@@ -36,16 +55,16 @@ function App() {
   const [question, setQuestion] = useState('')
   const [activeNav, setActiveNav] = useState('Research')
   const [showSources, setShowSources] = useState(true)
+  const [activeSources, setActiveSources] = useState([])
 
-  const [uploadLoading, setUploadLoading] = useState(false)
-  const [uploadError, setUploadError] = useState(null)
-
+  // Chat state
   const [isAsking, setIsAsking] = useState(false)
   const [chatError, setChatError] = useState(null)
 
-  const [activeSources, setActiveSources] = useState([])
+  const [deletingDocumentId, setDeletingDocumentId] = useState(null)
+  const [deleteError, setDeleteError] = useState(null)
 
-  // Load documents from the backend when the app mounts
+  // Load documents from backend
   useEffect(() => {
     async function loadDocuments() {
       try {
@@ -58,15 +77,7 @@ function App() {
           ? data
           : data.documents ?? []
 
-        const formattedDocuments = documentList.map((doc) => ({
-          id: doc.document_id,
-          name: doc.document_name ?? doc.name,
-          pages: doc.pages_count ?? doc.pages ?? 0,
-          chunks: doc.chunks_count ?? 0,
-          type: 'PDF',
-        }))
-
-        setDocuments(formattedDocuments)
+        setDocuments(formatDocuments(documentList))
       } catch (error) {
         console.error('Unable to load documents:', error)
         setDocumentsError(error.message)
@@ -78,91 +89,132 @@ function App() {
     loadDocuments()
   }, [])
 
-  // Handle message submission
-  const sendMessage = async (event) => {
-  event.preventDefault()
+  // Handle document upload
+  const handleUploadDocument = async (file) => {
+    try {
+      setUploadLoading(true)
+      setUploadError(null)
 
-  const currentQuestion = question.trim()
+      await uploadDocument(file)
 
-  if (!currentQuestion || isAsking) return
+      const data = await getDocuments()
 
-  setQuestion('')
-  setChatError(null)
-  setIsAsking(true)
+      const documentList = Array.isArray(data)
+        ? data
+        : data.documents ?? []
 
-  // Mostra subito la domanda dell'utente
-  setMessages((current) => [
-    ...current,
-    {
-      role: 'user',
-      content: currentQuestion,
-    },
-  ])
+      setDocuments(formatDocuments(documentList))
+    } catch (error) {
+      console.error('Document upload failed:', error)
+      setUploadError(error.message)
+      alert(`Document upload failed: ${error.message}`)
+    } finally {
+      setUploadLoading(false)
+    }
+  }
+
+  // Handle document deletion
+  const handleDeleteDocument = async (documentId) => {
+  const document = documents.find((doc) => doc.id === documentId)
+
+  if (!document || deletingDocumentId) return
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${document.name}"?\n\nThis will permanently remove the PDF and its indexed content.`
+  )
+
+  if (!confirmed) return
 
   try {
-    // Invia la domanda al backend
-    const response = await askQuestion({
-		question: currentQuestion,
-		documentId: selectedDocument,
-		topK: 5,
-		})
+    setDeletingDocumentId(documentId)
+    setDeleteError(null)
 
-    // Aggiunge la risposta generata da Gemini
+    await deleteDocument(documentId)
+
+    setDocuments((current) =>
+      current.filter((doc) => doc.id !== documentId)
+    )
+
+    if (selectedDocument === documentId) {
+      setSelectedDocument(null)
+    }
+
+    setActiveSources((current) =>
+      current.filter((source) => source.document_id !== documentId)
+    )
+
+    setMessages((current) =>
+      current.map((message) => ({
+        ...message,
+        sources: message.sources?.filter(
+          (source) => source.document_id !== documentId
+        ),
+      }))
+    )
+
+  } catch (error) {
+    console.error('Document deletion failed:', error)
+    setDeleteError(error.message || 'Unable to delete document.')
+
+  } finally {
+    setDeletingDocumentId(null)
+  }
+}
+  // Handle message submission
+  const sendMessage = async (event) => {
+    event.preventDefault()
+
+    const currentQuestion = question.trim()
+
+    if (!currentQuestion || isAsking) return
+
+    setQuestion('')
+    setChatError(null)
+    setIsAsking(true)
+
     setMessages((current) => [
       ...current,
       {
-        role: 'assistant',
-        content: response.answer,
-        sources: response.sources,
+        role: 'user',
+        content: currentQuestion,
       },
     ])
 
-	setActiveSources(response.sources ?? [])
+    try {
+      const response = await askQuestion({
+        question: currentQuestion,
+        documentId: selectedDocument,
+        topK: 5,
+      })
 
-  } catch (error) {
-    console.error('Chat request failed:', error)
-    setChatError(error.message)
+      setMessages((current) => [
+        ...current,
+        {
+          role: 'assistant',
+          content: response.answer,
+          sources: response.sources,
+        },
+      ])
 
-  } finally {
-    setIsAsking(false)
+      setActiveSources(response.sources ?? [])
+
+    } catch (error) {
+      console.error('Chat request failed:', error)
+      setChatError(error.message)
+
+    } finally {
+      setIsAsking(false)
+    }
   }
-}
 
-
-
-const handleUploadDocument = async (file) => {
-  try {
-    setUploadLoading(true)
-    setUploadError(null)
-
-    // Upload and index the PDF through FastAPI
-    await uploadDocument(file)
-
-    // Refresh the document library
-    const data = await getDocuments()
-
-    const documentList = Array.isArray(data)
-      ? data
-      : data.documents ?? []
-
-    const formattedDocuments = documentList.map((doc) => ({
-      id: doc.document_id,
-      name: doc.document_name,
-      pages: doc.pages_count,
-      chunks: doc.chunks_count,
-      type: 'PDF',
-    }))
-
-    setDocuments(formattedDocuments)
-  } catch (error) {
-    console.error('Document upload failed:', error)
-    setUploadError(error.message)
-    alert(`Document upload failed: ${error.message}`)
-  } finally {
-    setUploadLoading(false)
+  // Start a new research conversation
+  const handleNewResearch = () => {
+    setMessages(initialMessages)
+    setActiveSources([])
+    setSelectedDocument(null)
+    setQuestion('')
+    setChatError(null)
   }
-}
-
 
   return (
     <div className="app-shell">
@@ -171,28 +223,39 @@ const handleUploadDocument = async (file) => {
         documentsLoading={documentsLoading}
         documentsError={documentsError}
         selectedDocument={selectedDocument}
-		uploadLoading={uploadLoading}
-		onUploadDocument={handleUploadDocument}
+        uploadLoading={uploadLoading}
+        onUploadDocument={handleUploadDocument}
+        onDeleteDocument={handleDeleteDocument}
         setSelectedDocument={setSelectedDocument}
         activeNav={activeNav}
         setActiveNav={setActiveNav}
-        onNewResearch={() => {
-  setMessages(initialMessages)
-  setActiveSources([])
-  setSelectedDocument(null)
-}}
+        onNewResearch={handleNewResearch}
+        deletingDocumentId={deletingDocumentId}
       />
-		{uploadError && (
-	<div className="upload-error">
-		{uploadError}
-		<button
-		type="button"
-		onClick={() => setUploadError(null)}
-		>
-		×
-		</button>
-	</div>
-	)}
+
+      {uploadError && (
+        <div className="upload-error">
+          {uploadError}
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {deleteError && (
+  <div className="upload-error">
+    {deleteError}
+    <button
+      type="button"
+      onClick={() => setDeleteError(null)}
+    >
+      ×
+    </button>
+  </div>
+)}
 
       <main className="main-area">
         <header className="topbar">
@@ -207,11 +270,11 @@ const handleUploadDocument = async (file) => {
               <span /> All systems operational
             </div>
 
-            <button className="icon-button">
+            <button className="icon-button" type="button">
               <Clock3 size={17} />
             </button>
 
-            <button className="icon-button">
+            <button className="icon-button" type="button">
               <MoreHorizontal size={19} />
             </button>
           </div>
@@ -227,20 +290,22 @@ const handleUploadDocument = async (file) => {
             question={question}
             setQuestion={setQuestion}
             onSend={sendMessage}
+            isAsking={isAsking}
           />
 
           {showSources && (
-  <SourcePanel
-    documents={documents}
-    activeSources={activeSources}
-    onClose={() => setShowSources(false)}
-  />
-)}
+            <SourcePanel
+              documents={documents}
+              activeSources={activeSources}
+              onClose={() => setShowSources(false)}
+            />
+          )}
 
           {!showSources && (
             <button
               className="reopen-sources"
               onClick={() => setShowSources(true)}
+              type="button"
             >
               <FileSearch size={16} /> Sources
             </button>

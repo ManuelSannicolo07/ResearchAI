@@ -65,3 +65,8 @@ export function askQuestion({
     })
   })
 }
+
+
+export function getDocumentFileUrl(documentId, pageNumber = 1) {
+  return `${API_BASE_URL}/documents/${documentId}/file#page=${pageNumber}`
+}

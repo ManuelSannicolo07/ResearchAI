@@ -5,6 +5,7 @@ from app.services.generator import GeminiGenerator
 from app.services.pdf_extractor import extract_pdf
 from app.services.chunker import chunk_pages
 from pathlib import Path
+from datetime import datetime, timezone
 import app.config as config
 
 class ResearchAssistant:
@@ -55,7 +56,10 @@ class ResearchAssistant:
         for i, chunk in enumerate(retrieved_chunks, start=1):
             source = {
                 "source_id": str(i),
-                "document_id": chunk["metadata"]["document_id"],
+                "document_id": (
+                        chunk["metadata"].get("document_id")
+                        or chunk["chunk_id"].split("_page_")[0]
+                    ),
                 "document_name": chunk["metadata"]["document_name"],
                 "page_number": chunk["metadata"]["page_number"],
                 "chunk_id": chunk["chunk_id"],
@@ -71,9 +75,10 @@ class ResearchAssistant:
         }
         
     
-    def index_document(self, file_path: str | Path, document_name : str, document_id: str) -> dict:
+    def index_document(self, file_path: str | Path, document_name: str, document_id: str) -> dict:
         
         pages = extract_pdf(file_path)
+        uploaded_at = datetime.now(timezone.utc).isoformat()
         
         chunks = chunk_pages(
             pages = pages,
@@ -82,6 +87,9 @@ class ResearchAssistant:
             chunk_size= config.CHUNK_SIZE,
             chunk_overlap= config.CHUNK_OVERLAP
         )
+        
+        for chunk in chunks:
+            chunk["metadata"]["uploaded_at"] = uploaded_at
         
         
         if not chunks:

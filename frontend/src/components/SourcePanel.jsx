@@ -1,83 +1,92 @@
-
-import { FileSearch, PanelLeftClose, Sparkles, FileText } from 'lucide-react'
+import { FileSearch, PanelLeftClose, Sparkles, FileText } from 'lucide-react';
+import { getDocumentFileUrl } from '../services/api';
 
 function SourcePanel({ documents, activeSources = [], onClose }) {
-  return (
-    <aside className="sources-panel">
-      <div className="sources-header">
-        <div>
-          <span className="panel-eyebrow">KNOWLEDGE BASE</span>
-          <h3>Sources</h3>
-        </div>
+	const openSource = (source) => {
+		const url = getDocumentFileUrl(source.document_id, source.page_number);
 
-        <button
-          className="icon-button"
-          onClick={onClose}
-          title="Close sources panel"
-        >
-          <PanelLeftClose size={17} />
-        </button>
-      </div>
+		window.open(url, '_blank', 'noopener,noreferrer');
+	};
+	return (
+		<aside className="sources-panel">
+			<div className="sources-header">
+				<div>
+					<span className="panel-eyebrow">KNOWLEDGE BASE</span>
+					<h3>Sources</h3>
+				</div>
 
-      {activeSources.length === 0 ? (
-        <div className="sources-empty">
-          <div className="sources-empty-icon">
-            <FileSearch size={22} />
-          </div>
-          <strong>No sources yet</strong>
-          <p>
-            When you ask a question, the relevant document passages
-            will appear here.
-          </p>
-        </div>
-      ) : (
-        <div className="active-sources">
-          <span className="panel-eyebrow">
-            RETRIEVED PASSAGES ({activeSources.length})
-          </span>
+				<button
+					className="icon-button"
+					onClick={onClose}
+					title="Close sources panel">
+					<PanelLeftClose size={17} />
+				</button>
+			</div>
 
-          {activeSources.map((source) => (
-            <div className="active-source-card" key={source.source_id}>
-              <div className="active-source-top">
-                <FileText size={16} />
-                <span>Source {source.source_id}</span>
-              </div>
+			{activeSources.length === 0 ? (
+				<div className="sources-empty">
+					<div className="sources-empty-icon">
+						<FileSearch size={22} />
+					</div>
+					<strong>No sources yet</strong>
+					<p>
+						When you ask a question, the relevant document passages will appear
+						here.
+					</p>
+				</div>
+			) : (
+				<div className="active-sources">
+					<span className="panel-eyebrow">
+						RETRIEVED PASSAGES ({activeSources.length})
+					</span>
 
-              <strong>{source.document_name}</strong>
+					{activeSources.map((source) => (
+						<button
+							className="active-source-card"
+							key={source.source_id}
+							type="button"
+							onClick={() => openSource(source)}
+							title="Open source document">
+							<div className="active-source-top">
+								<FileText size={16} />
+								<span>Source {source.source_id}</span>
+							</div>
 
-              <span className="active-source-page">
-                Page {source.page_number}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+							<strong>{source.document_name}</strong>
 
-      <div className="sources-info">
-        <div className="sources-info-icon">
-          <Sparkles size={15} />
-        </div>
-        <div>
-          <strong>Evidence-first answers</strong>
-          <p>
-            Every response is connected to the document passages
-            retrieved by the system.
-          </p>
-        </div>
-      </div>
+							<span className="active-source-page">
+								Page {source.page_number}
+							</span>
+						</button>
+					))}
+				</div>
+			)}
 
-      <div className="library-summary">
-        <span className="panel-eyebrow">YOUR LIBRARY</span>
-        <div className="summary-number">
-          {documents.length}
-          <span> documents indexed</span>
-        </div>
-        <div className="summary-detail">
-          Ready to search across your knowledge base.
-        </div>
-      </div>
-    </aside>
-  )
+			<div className="sources-info">
+				<div className="sources-info-icon">
+					<Sparkles size={15} />
+				</div>
+				<div>
+					<strong>Evidence-first answers</strong>
+					<p>
+						Every response is connected to the document passages retrieved by
+						the system.
+					</p>
+				</div>
+			</div>
+
+			<div className="library-summary">
+				<span className="panel-eyebrow">YOUR LIBRARY</span>
+				<div className="summary-number">
+					{documents.length}
+					<span> documents indexed</span>
+				</div>
+				<div className="summary-detail">
+					Ready to search across your knowledge base.
+				</div>
+			</div>
+		</aside>
+	);
 }
 
-export default SourcePanel
+export default SourcePanel;

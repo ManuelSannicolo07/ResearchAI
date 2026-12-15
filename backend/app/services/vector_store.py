@@ -137,6 +137,7 @@ class VectorStore:
 
         return self.collection.count()
     
+    
     def list_documents(self) -> list[dict]:
 
         results = self.collection.get(
@@ -157,7 +158,8 @@ class VectorStore:
                     "document_id": document_id,
                     "document_name": metadata["document_name"],
                     "pages": set(),
-                    "chunks_count": 0
+                    "chunks_count": 0,
+                    "uploaded_at": metadata.get("uploaded_at")
                 }
 
             documents[document_id]["pages"].add(
@@ -174,7 +176,8 @@ class VectorStore:
                 "document_id": document["document_id"],
                 "document_name": document["document_name"],
                 "pages_count": len(document["pages"]),
-                "chunks_count": document["chunks_count"]
+                "chunks_count": document["chunks_count"],
+                "uploaded_at": document["uploaded_at"]
             })
 
         return output

@@ -1,9 +1,29 @@
 
-import { BrainCircuit, FileText, ExternalLink } from 'lucide-react'
+import {
+  BrainCircuit,
+  FileText,
+  ExternalLink,
+} from 'lucide-react'
+
+import { getDocumentFileUrl } from '../services/api'
 
 function ChatMessage({ message }) {
   const isAssistant = message.role === 'assistant'
   const sources = message.sources ?? []
+
+  const openSource = (source) => {
+  if (!source.document_id) {
+    alert('This source belongs to an older indexed document. Please re-upload the PDF.')
+    return
+  }
+
+  const url = getDocumentFileUrl(
+    source.document_id,
+    source.page_number
+  )
+
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
 
   return (
     <div className={`message ${message.role}`}>
@@ -29,9 +49,12 @@ function ChatMessage({ message }) {
 
             <div className="message-sources-list">
               {sources.map((source) => (
-                <div
+                <button
                   className="message-source"
                   key={source.source_id}
+                  type="button"
+                  onClick={() => openSource(source)}
+                  title="Open source document"
                 >
                   <div className="source-document-icon">
                     <FileText size={14} />
@@ -47,7 +70,7 @@ function ChatMessage({ message }) {
                   </div>
 
                   <ExternalLink size={13} />
-                </div>
+                </button>
               ))}
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
 
 import ChatMessage from './ChatMessage'
 import ChatInput from './ChatInput'
+import TypingIndicator from './TypingIndicator'
 
 function ChatWindow({
   messages,
@@ -18,6 +19,7 @@ function ChatWindow({
   question,
   setQuestion,
   onSend,
+  isAsking,
 }) {
   const suggestions = [
     {
@@ -107,6 +109,7 @@ function ChatWindow({
                 message={message}
               />
             ))}
+            {isAsking && <TypingIndicator />}
           </div>
         )}
       </div>
@@ -126,6 +129,7 @@ function ChatWindow({
           question={question}
           setQuestion={setQuestion}
           onSend={onSend}
+          isAsking={isAsking}
         />
 
         <div className="disclaimer">

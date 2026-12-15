@@ -13,4 +13,5 @@ class DocumentListResponse(BaseModel):
     document_name: str
     pages_count: int
     chunks_count: int
+    uploaded_at: str | None = None
     
