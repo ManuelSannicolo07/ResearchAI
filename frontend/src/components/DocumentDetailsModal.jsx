@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 
 import '../App.css'
-import { getDocumentFileUrl } from '../services/api'
 
 function formatFileSize(bytes) {
   if (bytes === null || bytes === undefined) {
@@ -40,7 +39,7 @@ function formatDate(date) {
   })
 }
 
-function DocumentDetailsModal({ document, onClose }) {
+function DocumentDetailsModal({ document, onClose, onOpenPdf }) {
   
 
   useEffect(() => {
@@ -201,19 +200,15 @@ if (document.error) {
 
   <div className="modal-footer-actions">
     <button
-      type="button"
-      className="modal-open-button"
-      onClick={() =>
-        window.open(
-          getDocumentFileUrl(document.document_id),
-          '_blank',
-          'noopener,noreferrer'
-        )
-      }
-    >
-      <FileText size={14} />
-      Open PDF
-    </button>
+  type="button"
+  className="modal-open-button"
+  onClick={() =>
+    onOpenPdf(document.document_id, 1)
+  }
+>
+  <FileText size={14} />
+  Open PDF
+</button>
 
     <button
       type="button"

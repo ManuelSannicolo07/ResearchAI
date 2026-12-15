@@ -1629,3 +1629,138 @@ body {
     flex-wrap: wrap;
   }
 }
+
+
+
+/* PDF VIEWER */
+
+.pdf-viewer {
+  position: relative;
+  display: flex;
+  flex: 0 0 380px;
+  flex-direction: column;
+  width: 380px;
+  min-width: 300px;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #111119;
+  border-left: 1px solid var(--border);
+}
+
+.pdf-viewer-resize-handle {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background 0.2s;
+}
+
+.pdf-viewer-resize-handle:hover {
+  background: rgba(167, 139, 250, 0.55);
+}
+
+.pdf-viewer-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pdf-viewer-heading h3 {
+  margin: 0;
+  color: #e4e1ed;
+  font-size: 15px;
+}
+
+.pdf-viewer-heading span {
+  display: block;
+  margin-top: 5px;
+  color: #858394;
+  font-size: 10px;
+}
+
+.pdf-viewer-content {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 20px 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #49445e #171721;
+}
+
+.pdf-viewer-content .react-pdf__Document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.pdf-page-wrapper {
+  max-width: 100%;
+  padding: 8px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+.pdf-page-wrapper canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.pdf-page-wrapper .react-pdf__Page {
+  max-width: none;
+}
+
+.pdf-viewer-navigation {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #171721;
+  border-top: 1px solid var(--border);
+}
+
+.pdf-zoom-controls,
+.pdf-page-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pdf-zoom-controls button,
+.pdf-page-controls button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  color: #c4b5fd;
+  background: #252333;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pdf-zoom-controls button:disabled,
+.pdf-page-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pdf-zoom-controls span,
+.pdf-page-controls span {
+  color: #c9c6d6;
+  font-size: 10px;
+  white-space: nowrap;
+}

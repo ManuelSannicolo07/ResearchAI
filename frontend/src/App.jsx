@@ -5,6 +5,7 @@ import { Clock3, MoreHorizontal, FileSearch } from 'lucide-react'
 import Sidebar from './components/Sidebar'
 import ChatWindow from './components/ChatWindow'
 import SourcePanel from './components/SourcePanel'
+import PDFViewer from './components/PDFViewer'
 
 import {
   getDocuments,
@@ -58,6 +59,7 @@ function App() {
   const [question, setQuestion] = useState('')
   const [activeNav, setActiveNav] = useState('Research')
   const [showSources, setShowSources] = useState(true)
+  const [activePdf, setActivePdf] = useState(null)
   const [activeSources, setActiveSources] = useState([])
 
   // Chat state
@@ -195,6 +197,22 @@ const handleViewDetails = async (document) => {
     setDetailsLoading(false)
   }
 }
+
+// Open PDF in the side panel
+const handleOpenPdf = (documentId, pageNumber = 1) => {
+  setActivePdf({
+    documentId,
+    pageNumber,
+  })
+
+  setSelectedDocumentDetails(null)
+  setShowSources(true)
+}
+
+// Close PDF viewer
+const handleClosePdf = () => {
+  setActivePdf(null)
+}
   // Handle message submission
   const sendMessage = async (event) => {
     event.preventDefault()
@@ -329,30 +347,35 @@ const handleViewDetails = async (document) => {
             isAsking={isAsking}
           />
 
-          {showSources && (
-            <SourcePanel
-              documents={documents}
-              activeSources={activeSources}
-              onClose={() => setShowSources(false)}
-            />
-          )}
-
-          {!showSources && (
-            <button
-              className="reopen-sources"
-              onClick={() => setShowSources(true)}
-              type="button"
-            >
-              <FileSearch size={16} /> Sources
-            </button>
-          )}
+          {activePdf ? (
+  <PDFViewer
+    documentId={activePdf.documentId}
+    initialPage={activePdf.pageNumber}
+    onClose={handleClosePdf}
+  />
+) : showSources ? (
+  <SourcePanel
+    documents={documents}
+    activeSources={activeSources}
+    onClose={() => setShowSources(false)}
+  />
+) : (
+  <button
+    className="reopen-sources"
+    onClick={() => setShowSources(true)}
+    type="button"
+  >
+    <FileSearch size={16} /> Sources
+  </button>
+)}
         </div>
       </main>
 
             <DocumentDetailsModal
-        document={selectedDocumentDetails}
-        onClose={() => setSelectedDocumentDetails(null)}
-      />
+  document={selectedDocumentDetails}
+  onClose={() => setSelectedDocumentDetails(null)}
+  onOpenPdf={handleOpenPdf}
+/>
     </div>
   )
 }
