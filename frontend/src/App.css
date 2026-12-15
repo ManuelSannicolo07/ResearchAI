@@ -1392,3 +1392,240 @@ body {
   color: var(--text-muted);
   font-size: 10px;
 }
+
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 5, 12, 0.72);
+  backdrop-filter: blur(7px);
+  animation: modalFadeIn 0.2s ease;
+}
+
+.document-details-modal {
+  width: 100%;
+  max-width: 520px;
+  padding: 26px;
+  background: #171721;
+  border: 1px solid #343344;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  animation: modalSlideIn 0.22s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.modal-file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.13);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 12px;
+}
+
+.modal-title-group h2 {
+  margin: 0 0 5px;
+  color: #f4f3fa;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.modal-title-group p {
+  margin: 0;
+  color: #89889b;
+  font-size: 12px;
+}
+
+.modal-document-name {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #1d1d29;
+  border: 1px solid #30303f;
+  border-radius: 12px;
+}
+
+.modal-document-name span {
+  color: #858498;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.modal-document-name strong {
+  color: #e9e7f2;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.document-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px 13px;
+  background: #1d1d29;
+  border: 1px solid #30303f;
+  border-radius: 12px;
+}
+
+.detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.12);
+  border-radius: 9px;
+}
+
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.detail-content span {
+  color: #89889b;
+  font-size: 11px;
+}
+
+.detail-content strong {
+  color: #f0eef8;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #30303f;
+}
+
+.modal-footer > span {
+  color: #77768a;
+  font-size: 11px;
+}
+
+.modal-close-button {
+  padding: 9px 18px;
+  color: #fff;
+  background: #7956d8;
+  border: 1px solid #8967e8;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.modal-close-button:hover {
+  background: #8967e8;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 540px) {
+  .document-details-modal {
+    padding: 20px;
+  }
+
+  .document-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+.modal-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.modal-open-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.modal-open-button:hover {
+  background: rgba(139, 92, 246, 0.22);
+}
+
+@media (max-width: 540px) {
+  .modal-footer-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

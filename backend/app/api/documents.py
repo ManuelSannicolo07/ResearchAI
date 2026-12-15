@@ -109,6 +109,7 @@ def get_documents():
     return assistant.vector_store.list_documents()
 
 
+
 @router.get(
     "/{document_id}",
     response_model=DocumentListResponse
@@ -131,7 +132,19 @@ def get_document(document_id: str):
             detail="Document not found."
         )
 
-    return document
+    file_path = get_upload_directory() / f"{document_id}.pdf"
+
+    file_size_bytes = (
+        file_path.stat().st_size
+        if file_path.exists()
+        else None
+    )
+
+    return {
+        **document,
+        "file_size_bytes": file_size_bytes
+    }
+
 
 
 @router.get("/{document_id}/file")

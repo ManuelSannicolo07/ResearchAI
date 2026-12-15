@@ -70,3 +70,8 @@ export function askQuestion({
 export function getDocumentFileUrl(documentId, pageNumber = 1) {
   return `${API_BASE_URL}/documents/${documentId}/file#page=${pageNumber}`
 }
+
+// Retrieve details of a specific document
+export function getDocumentDetails(documentId) {
+  return request(`/documents/${documentId}`)
+}

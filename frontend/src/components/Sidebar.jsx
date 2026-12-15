@@ -26,6 +26,7 @@ function Sidebar({
   onNewResearch,
   onUploadDocument,
   onDeleteDocument,
+  onViewDetails
 }) {
   const fileInputRef = useRef(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -231,6 +232,7 @@ const totalChunks = documents.reduce(
       selected={selectedDocument === doc.id}
       deleting={deletingDocumentId === doc.id}
       deletionInProgress={deletingDocumentId !== null}
+      onViewDetails={onViewDetails}
       onSelect={() =>
         setSelectedDocument(
           selectedDocument === doc.id ? null : doc.id

@@ -8,12 +8,14 @@ import SourcePanel from './components/SourcePanel'
 
 import {
   getDocuments,
+  getDocumentDetails,
   uploadDocument,
   deleteDocument,
   askQuestion,
 } from './services/api'
 
 import './App.css'
+import DocumentDetailsModal from './components/DocumentDetailsModal'
 
 const initialMessages = [
   {
@@ -51,6 +53,7 @@ function App() {
 
   // Workspace state
   const [selectedDocument, setSelectedDocument] = useState(null)
+  const [selectedDocumentDetails, setSelectedDocumentDetails] = useState(null)
   const [messages, setMessages] = useState(initialMessages)
   const [question, setQuestion] = useState('')
   const [activeNav, setActiveNav] = useState('Research')
@@ -63,6 +66,8 @@ function App() {
 
   const [deletingDocumentId, setDeletingDocumentId] = useState(null)
   const [deleteError, setDeleteError] = useState(null)
+
+  const [detailsLoading, setDetailsLoading] = useState(false)
 
   // Load documents from backend
   useEffect(() => {
@@ -160,6 +165,36 @@ function App() {
     setDeletingDocumentId(null)
   }
 }
+
+// Handle document details
+// Handle document details
+const handleViewDetails = async (document) => {
+  setSelectedDocumentDetails({
+    ...document,
+    loading: true,
+  })
+
+  setDetailsLoading(true)
+
+  try {
+    const details = await getDocumentDetails(document.id)
+
+    setSelectedDocumentDetails({
+      ...details,
+      loading: false,
+    })
+  } catch (error) {
+    console.error('Unable to retrieve document details:', error)
+
+    setSelectedDocumentDetails({
+      ...document,
+      loading: false,
+      error: 'Unable to retrieve document details.',
+    })
+  } finally {
+    setDetailsLoading(false)
+  }
+}
   // Handle message submission
   const sendMessage = async (event) => {
     event.preventDefault()
@@ -231,6 +266,7 @@ function App() {
         setActiveNav={setActiveNav}
         onNewResearch={handleNewResearch}
         deletingDocumentId={deletingDocumentId}
+        onViewDetails={handleViewDetails}
       />
 
       {uploadError && (
@@ -312,6 +348,11 @@ function App() {
           )}
         </div>
       </main>
+
+            <DocumentDetailsModal
+        document={selectedDocumentDetails}
+        onClose={() => setSelectedDocumentDetails(null)}
+      />
     </div>
   )
 }
