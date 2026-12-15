@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class DocumentUploadResponse(BaseModel):
@@ -17,3 +18,6 @@ class DocumentListResponse(BaseModel):
     uploaded_at: str | None = None
     file_size_bytes: int | None = None
 
+class SourceHighlightRequest(BaseModel):
+    page_number: int = Field(ge=1)
+    text: str = Field(min_length=1)

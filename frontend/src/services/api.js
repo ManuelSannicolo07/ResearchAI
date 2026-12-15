@@ -75,3 +75,22 @@ export function getDocumentFileUrl(documentId, pageNumber = 1) {
 export function getDocumentDetails(documentId) {
   return request(`/documents/${documentId}`)
 }
+
+
+ // Retrieve the coordinates of a source passage inside a PDF
+export function getSourceHighlight({
+  documentId,
+  pageNumber,
+  text
+}) {
+  return request(`/documents/${documentId}/highlight`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      page_number: pageNumber,
+      text
+    })
+  })
+}

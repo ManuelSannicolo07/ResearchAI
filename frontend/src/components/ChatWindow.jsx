@@ -20,6 +20,7 @@ function ChatWindow({
   setQuestion,
   onSend,
   isAsking,
+  onOpenSource,
 }) {
   const suggestions = [
     {
@@ -107,6 +108,7 @@ function ChatWindow({
               <ChatMessage
                 key={index}
                 message={message}
+                onOpenSource={onOpenSource}
               />
             ))}
             {isAsking && <TypingIndicator />}

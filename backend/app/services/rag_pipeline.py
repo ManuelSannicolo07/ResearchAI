@@ -57,13 +57,14 @@ class ResearchAssistant:
             source = {
                 "source_id": str(i),
                 "document_id": (
-                        chunk["metadata"].get("document_id")
-                        or chunk["chunk_id"].split("_page_")[0]
-                    ),
+                    chunk["metadata"].get("document_id")
+                    or chunk["chunk_id"].split("_page_")[0]
+                ),
                 "document_name": chunk["metadata"]["document_name"],
                 "page_number": chunk["metadata"]["page_number"],
                 "chunk_id": chunk["chunk_id"],
-                "distance": chunk["distance"]
+                "distance": chunk["distance"],
+                "text": chunk["text"],
             }
             sources.append(source)
 

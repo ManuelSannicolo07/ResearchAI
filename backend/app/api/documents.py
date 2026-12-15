@@ -10,9 +10,13 @@ from app.schemas.documents import (
     DocumentUploadResponse,
     DocumentListResponse,
 )
+from app.schemas.documents import SourceHighlightRequest
+from app.services.pdf_extractor import find_text_coordinates
 
 from uuid import UUID
 from fastapi.responses import FileResponse
+
+
 
 
 router = APIRouter(
@@ -171,6 +175,54 @@ def get_document_file(document_id: str):
         filename=file_path.name,
         content_disposition_type="inline"
     )
+    
+
+@router.post("/{document_id}/highlight")
+def get_source_highlight(
+    document_id: str,
+    request: SourceHighlightRequest
+):
+    try:
+        UUID(document_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid document ID."
+        )
+
+    file_path = get_upload_directory() / f"{document_id}.pdf"
+
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="PDF file not found."
+        )
+
+    try:
+        rectangles = find_text_coordinates(
+            file_path=file_path,
+            page_number=request.page_number,
+            text=request.text
+        )
+
+        return {
+            "document_id": document_id,
+            "page_number": request.page_number,
+            **rectangles
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to locate source text."
+        ) from error
+
 
 
 @router.delete("/{document_id}")

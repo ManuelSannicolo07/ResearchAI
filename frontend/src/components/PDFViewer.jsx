@@ -8,7 +8,10 @@ import {
   ZoomOut,
 } from 'lucide-react'
 
-import { getDocumentFileUrl } from '../services/api'
+import {
+  getDocumentFileUrl,
+  getSourceHighlight,
+} from '../services/api'
 
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
@@ -18,18 +21,77 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString()
 
-function PDFViewer({ documentId, initialPage = 1, onClose }) {
+function PDFViewer({
+  documentId,
+  initialPage = 1,
+  highlightText = null,
+  onClose,
+}) {
   const [numPages, setNumPages] = useState(null)
   const [pageNumber, setPageNumber] = useState(initialPage)
   const [zoom, setZoom] = useState(1)
   const [pageWidth, setPageWidth] = useState(null)
   const [panelWidth, setPanelWidth] = useState(380)
+  const [originalPageSize, setOriginalPageSize] = useState(null)
   const [error, setError] = useState(null)
+  const [highlightRectangles, setHighlightRectangles] = useState([])
+    const [highlightLoading, setHighlightLoading] = useState(false)
+    const [highlightError, setHighlightError] = useState(null)
 
   const contentRef = useRef(null)
   const dragRef = useRef(null)
 
   const pdfUrl = getDocumentFileUrl(documentId).split('#')[0]
+
+
+useEffect(() => {
+  let cancelled = false
+
+  async function loadHighlight() {
+    if (!highlightText) {
+      setHighlightRectangles([])
+      setHighlightError(null)
+      setHighlightLoading(false)
+      return
+    }
+
+    try {
+      setHighlightLoading(true)
+      setHighlightError(null)
+      setHighlightRectangles([])
+
+      const result = await getSourceHighlight({
+        documentId,
+        pageNumber: initialPage,
+        text: highlightText,
+      })
+
+      if (cancelled) return
+
+      setHighlightRectangles(result.rectangles ?? [])
+      setOriginalPageSize({
+        width: result.page_width,
+        height: result.page_height,
+      })
+    } catch (error) {
+      if (cancelled) return
+
+      console.error('Unable to highlight source:', error)
+      setHighlightError(error.message)
+    } finally {
+      if (!cancelled) {
+        setHighlightLoading(false)
+      }
+    }
+  }
+
+  loadHighlight()
+
+  return () => {
+    cancelled = true
+  }
+}, [documentId, initialPage, highlightText])
+
 
   // Misura lo spazio disponibile per adattare automaticamente il PDF.
   useEffect(() => {
@@ -127,6 +189,18 @@ function PDFViewer({ documentId, initialPage = 1, onClose }) {
         </button>
       </header>
 
+      {highlightLoading && (
+  <div className="pdf-highlight-status">
+    Locating source passage...
+  </div>
+)}
+
+{highlightError && (
+  <div className="pdf-highlight-status">
+    Unable to locate source: {highlightError}
+  </div>
+)}
+
       <div className="pdf-viewer-content" ref={contentRef}>
         {error ? (
           <p>Unable to load this PDF: {error}</p>
@@ -146,13 +220,36 @@ function PDFViewer({ documentId, initialPage = 1, onClose }) {
                 id={`pdf-page-${index + 1}`}
                 key={`page_${index + 1}`}
               >
-                <Page
-                  pageNumber={index + 1}
-                  width={pageWidth || undefined}
-                  scale={zoom}
-                  renderTextLayer
-                  renderAnnotationLayer
-                />
+                
+<div className="pdf-page-layer">
+  <Page
+    pageNumber={index + 1}
+    width={pageWidth || undefined}
+    scale={zoom}
+    renderTextLayer
+    renderAnnotationLayer
+  />
+
+  {highlightText &&
+    index + 1 === initialPage &&
+    originalPageSize && (
+      <div className="pdf-highlight-overlay">
+        {highlightRectangles.map((rect, rectIndex) => (
+          <div
+            key={rectIndex}
+            className="pdf-highlight-rect"
+            style={{
+              left: `${(rect.x0 / originalPageSize.width) * 100}%`,
+              top: `${(rect.y0 / originalPageSize.height) * 100}%`,
+              width: `${((rect.x1 - rect.x0) / originalPageSize.width) * 100}%`,
+              height: `${((rect.y1 - rect.y0) / originalPageSize.height) * 100}%`,
+            }}
+          />
+        ))}
+      </div>
+    )}
+</div>
+
               </div>
             ))}
           </Document>

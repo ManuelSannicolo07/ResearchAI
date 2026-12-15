@@ -1764,3 +1764,26 @@ body {
   font-size: 10px;
   white-space: nowrap;
 }
+
+
+
+.pdf-page-layer {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto 20px;
+}
+
+.pdf-highlight-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pdf-highlight-rect {
+  position: absolute;
+  background: rgba(255, 213, 79, 0.38);
+  border: 1px solid rgba(230, 170, 20, 0.75);
+  border-radius: 2px;
+  pointer-events: none;
+}

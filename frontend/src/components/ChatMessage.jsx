@@ -5,25 +5,20 @@ import {
   ExternalLink,
 } from 'lucide-react'
 
-import { getDocumentFileUrl } from '../services/api'
-
-function ChatMessage({ message }) {
+function ChatMessage({ message, onOpenSource }) {
   const isAssistant = message.role === 'assistant'
   const sources = message.sources ?? []
 
   const openSource = (source) => {
-  if (!source.document_id) {
-    alert('This source belongs to an older indexed document. Please re-upload the PDF.')
-    return
+    if (!source.document_id) {
+      alert(
+        'This source belongs to an older indexed document. Please re-upload the PDF.'
+      )
+      return
+    }
+
+    onOpenSource?.(source)
   }
-
-  const url = getDocumentFileUrl(
-    source.document_id,
-    source.page_number
-  )
-
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
 
   return (
     <div className={`message ${message.role}`}>

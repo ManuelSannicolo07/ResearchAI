@@ -26,6 +26,7 @@ class SourceResponse(BaseModel):
     page_number: int
     chunk_id: str
     distance: float
+    text: str
 
 
 class ChatResponse(BaseModel):
