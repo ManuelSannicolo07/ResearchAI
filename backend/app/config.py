@@ -1,3 +1,10 @@
+from pathlib import Path
+
+# Project root: project/backend/app/config.py -> project/
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+STORAGE_DIR = PROJECT_ROOT / "storage"
+UPLOAD_DIR = STORAGE_DIR / "uploads"
+
 # chunker
 CHUNK_SIZE = 200
 CHUNK_OVERLAP = 40
@@ -8,7 +15,7 @@ EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 BATCH_SIZE = 32
 
 # vector store
-PATH_VECTOR_STORE = "../../storage/chroma"
+PATH_VECTOR_STORE = str(STORAGE_DIR / "chroma")
 
 
 MAX_UPLOAD_SIZE_MB = 50

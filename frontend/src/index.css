@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -19,6 +18,12 @@
   --purple: #a78bfa;
   --purple-bright: #9270f5;
   --teal: #6ee7d2;
+
+  /* aliases used in App.css */
+  --text-primary: #e9e8f1;
+  --text-secondary: #c8c5d5;
+  --text-muted: #858494;
+  --accent: #a78bfa;
 }
 
 * {

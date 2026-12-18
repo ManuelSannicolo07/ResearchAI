@@ -104,8 +104,18 @@ class VectorStore:
         elif document_name:
             where = {"document_name": document_name}
 
-        # Limit results to the total number of available chunks
-        n_results = min(n_results, total_count)
+        # Limit results to the number of chunks that match the filter
+        if where:
+            matching = len(
+                self.collection.get(where=where, include=[])["ids"]
+            )
+
+            if matching == 0:
+                return []
+
+            n_results = min(n_results, matching)
+        else:
+            n_results = min(n_results, total_count)
 
         results = self.collection.query(
             query_embeddings=[query_embedding.tolist()],
@@ -156,14 +166,14 @@ class VectorStore:
             if document_id not in documents:
                 documents[document_id] = {
                     "document_id": document_id,
-                    "document_name": metadata["document_name"],
+                    "document_name": metadata.get("document_name", "Unknown"),
                     "pages": set(),
                     "chunks_count": 0,
                     "uploaded_at": metadata.get("uploaded_at")
                 }
 
             documents[document_id]["pages"].add(
-                metadata["page_number"]
+                metadata.get("page_number", 0)
             )
 
             documents[document_id]["chunks_count"] += 1

@@ -1,4 +1,3 @@
-
 import { useRef, useState } from 'react'
 import {
   BrainCircuit,
@@ -26,7 +25,8 @@ function Sidebar({
   onNewResearch,
   onUploadDocument,
   onDeleteDocument,
-  onViewDetails
+  onViewDetails,
+  onRetryDocuments
 }) {
   const fileInputRef = useRef(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -170,9 +170,7 @@ const totalChunks = documents.reduce(
           </button>
         </div>
 
-        <div className="library-search">
-
-          <div className="library-sort">
+        <div className="library-sort">
   <span>Sort by</span>
 
   <select
@@ -188,6 +186,8 @@ const totalChunks = documents.reduce(
 <option value="date-oldest">Oldest first</option>
   </select>
 </div>
+
+        <div className="library-search">
   <Search size={14} />
 
   <input
@@ -214,7 +214,10 @@ const totalChunks = documents.reduce(
   </p>
 ) : documentsError ? (
   <p className="sidebar-empty sidebar-error">
-    Unable to load documents.
+    Unable to load documents{documentsError ? `: ${documentsError}` : '.'}
+    <button type="button" className="add-document" onClick={onRetryDocuments}>
+      Retry
+    </button>
   </p>
 ) : documents.length === 0 ? (
   <p className="sidebar-empty">

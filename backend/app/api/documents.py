@@ -1,8 +1,10 @@
-
 from pathlib import Path
 from uuid import uuid4
 
+import logging
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi.concurrency import run_in_threadpool
 
 import app.config as config
 from app.services.assistant_instance import assistant
@@ -19,6 +21,8 @@ from fastapi.responses import FileResponse
 
 
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(
     prefix="/documents",
     tags=["Documents"]
@@ -26,8 +30,7 @@ router = APIRouter(
 
 
 def get_upload_directory() -> Path:
-    project_root = Path(__file__).resolve().parents[3]
-    upload_directory = project_root / "storage" / "uploads"
+    upload_directory = config.UPLOAD_DIR
     upload_directory.mkdir(parents=True, exist_ok=True)
     return upload_directory
 
@@ -74,7 +77,9 @@ async def upload_document(file: UploadFile = File(...)):
     file_path.write_bytes(content)
 
     try:
-        result = assistant.index_document(
+        # Indexing is CPU-heavy and blocking: run it outside the event loop
+        result = await run_in_threadpool(
+            assistant.index_document,
             file_path=file_path,
             document_name=document_name,
             document_id=document_id
@@ -94,6 +99,7 @@ async def upload_document(file: UploadFile = File(...)):
         ) from error
 
     except Exception as error:
+        logger.exception("Document indexing failed")
         file_path.unlink(missing_ok=True)
 
         raise HTTPException(

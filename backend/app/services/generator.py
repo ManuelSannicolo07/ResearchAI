@@ -36,16 +36,14 @@ class GeminiGenerator:
         prompt = prompt.replace("{context}", context)
         prompt = prompt.replace("{question}", question)
         
-        response = self.client.interactions.create(
-            model = self.model_name,
-            input = prompt,
-            store=False
+        response = self.client.models.generate_content(
+            model=self.model_name,
+            contents=prompt
         )
-        
-        answer = response.output_text
+
+        answer = response.text
         
         if not answer:
             raise RuntimeError(f"{self.model_name} returned an empty response")
         
         return answer.strip()
-            

@@ -1704,11 +1704,8 @@ body {
 }
 
 .pdf-page-wrapper {
-  max-width: 100%;
-  padding: 8px;
-  background: #fff;
-  border-radius: 3px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    max-width: none;
+    width: fit-content;
 }
 
 .pdf-page-wrapper canvas {
@@ -1767,23 +1764,80 @@ body {
 
 
 
+
 .pdf-page-layer {
-  position: relative;
-  width: fit-content;
-  margin: 0 auto 20px;
+    position: relative;
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 8px;
+    background: #fff;
+    border-radius: 3px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    line-height: 0;
+}
+
+.pdf-page-layer .react-pdf__Page {
+    max-width: none !important;
 }
 
 .pdf-highlight-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
+    position: absolute;
+    inset: 8px;
+    z-index: 5;
+    pointer-events: none;
 }
+
+.pdf-page-layer canvas {
+    display: block;
+    max-width: none !important;
+    height: auto !important;
+}
+
+
 
 .pdf-highlight-rect {
   position: absolute;
+  box-sizing: border-box;
   background: rgba(255, 213, 79, 0.38);
   border: 1px solid rgba(230, 170, 20, 0.75);
   border-radius: 2px;
-  pointer-events: none;
+}
+
+/* ADDED: missing styles */
+.pdf-highlight-status {
+  padding: 8px 16px;
+  color: #c8b7fa;
+  background: #211d30;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+}
+
+.document-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  color: #c9c7d4;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.document-option:hover {
+  background: rgba(167, 139, 250, 0.1);
+}
+
+.document-loading-icon {
+  color: #a78bfa;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

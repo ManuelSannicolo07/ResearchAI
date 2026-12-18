@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react'
 import {
   X,
@@ -43,6 +42,8 @@ function DocumentDetailsModal({ document, onClose, onOpenPdf }) {
   
 
   useEffect(() => {
+  if (!document) return undefined
+
   const handleKeyDown = (event) => {
     if (event.key === 'Escape') {
       onClose()
@@ -58,7 +59,7 @@ function DocumentDetailsModal({ document, onClose, onOpenPdf }) {
     window.document.body.style.overflow = previousOverflow
     window.removeEventListener('keydown', handleKeyDown)
   }
-}, [onClose])
+}, [document, onClose])
 
 if (!document) return null
 

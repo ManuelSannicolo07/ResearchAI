@@ -69,6 +69,7 @@ function App() {
 	const [deleteError, setDeleteError] = useState(null);
 
 	const [detailsLoading, setDetailsLoading] = useState(false);
+	const [reloadKey, setReloadKey] = useState(0);
 
 	// Load documents from backend
 	useEffect(() => {
@@ -93,7 +94,7 @@ function App() {
 		}
 
 		loadDocuments();
-	}, []);
+	}, [reloadKey]);
 
 	// Handle document upload
 	const handleUploadDocument = async (file) => {
@@ -111,7 +112,6 @@ function App() {
 		} catch (error) {
 			console.error('Document upload failed:', error);
 			setUploadError(error.message);
-			alert(`Document upload failed: ${error.message}`);
 		} finally {
 			setUploadLoading(false);
 		}
@@ -134,6 +134,10 @@ function App() {
 			setDeleteError(null);
 
 			await deleteDocument(documentId);
+
+			setActivePdf((current) =>
+				current?.documentId === documentId ? null : current,
+			);
 
 			setDocuments((current) => current.filter((doc) => doc.id !== documentId));
 
@@ -259,6 +263,14 @@ function App() {
 		} catch (error) {
 			console.error('Chat request failed:', error);
 			setChatError(error.message);
+
+			setMessages((current) => [
+				...current,
+				{
+					role: 'assistant',
+					content: `Sorry, something went wrong: ${error.message}`,
+				},
+			]);
 		} finally {
 			setIsAsking(false);
 		}
@@ -289,6 +301,7 @@ function App() {
 				onNewResearch={handleNewResearch}
 				deletingDocumentId={deletingDocumentId}
 				onViewDetails={handleViewDetails}
+				onRetryDocuments={() => setReloadKey((key) => key + 1)}
 			/>
 
 			{uploadError && (
