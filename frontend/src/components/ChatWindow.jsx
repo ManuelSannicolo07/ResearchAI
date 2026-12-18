@@ -1,14 +1,30 @@
-
-import {
-  Sparkles,
-  ChevronDown,
-  BrainCircuit,
-  BookOpen,
-} from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Sparkles, BrainCircuit, BookOpen } from 'lucide-react'
 
 import ChatMessage from './ChatMessage'
 import ChatInput from './ChatInput'
 import TypingIndicator from './TypingIndicator'
+
+const suggestions = [
+  {
+    icon: BookOpen,
+    title: 'Summarize my documents',
+    description: 'Get the key ideas at a glance',
+    prompt: 'Summarize the main concepts in my documents.',
+  },
+  {
+    icon: BrainCircuit,
+    title: 'Find connections',
+    description: 'Discover relationships across sources',
+    prompt: 'What are the most important connections between my documents?',
+  },
+  {
+    icon: Sparkles,
+    title: 'Explain a concept',
+    description: 'Make difficult topics easier to understand',
+    prompt: 'Explain a complex concept from my research.',
+  },
+]
 
 function ChatWindow({
   messages,
@@ -21,27 +37,20 @@ function ChatWindow({
   onSend,
   isAsking,
   onOpenSource,
+  inputRef,
+  onAttach,
+  uploadLoading,
 }) {
-  const suggestions = [
-    {
-      icon: BookOpen,
-      title: 'Summarize my documents',
-      description: 'Get the key ideas at a glance',
-      prompt: 'Summarize the main concepts in my documents.',
-    },
-    {
-      icon: BrainCircuit,
-      title: 'Find connections',
-      description: 'Discover relationships across sources',
-      prompt: 'What are the most important connections between my documents?',
-    },
-    {
-      icon: Sparkles,
-      title: 'Explain a concept',
-      description: 'Make difficult topics easier to understand',
-      prompt: 'Explain a complex concept from my research.',
-    },
-  ]
+  const conversationRef = useRef(null)
+
+  // Keep the latest message in view
+  useEffect(() => {
+    const element = conversationRef.current
+
+    if (element) {
+      element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' })
+    }
+  }, [messages, isAsking])
 
   const selectedDocumentName = documents.find(
     (doc) => doc.id === selectedDocument
@@ -63,34 +72,35 @@ function ChatWindow({
           <p>Ask questions. Discover connections. Understand more.</p>
         </div>
 
-        <button className="model-selector">
+        <div className="model-selector" title="Model used to write answers">
           <span className="model-dot" />
           Gemini
-          <ChevronDown size={14} />
-        </button>
+        </div>
       </div>
 
-      <div className="conversation">
+      <div className="conversation" ref={conversationRef}>
         {isWelcome ? (
           <div className="welcome-card">
             <div className="welcome-icon">
               <BrainCircuit size={23} />
             </div>
 
-            <div className="welcome-title">
-              What are we exploring today?
-            </div>
+            <div className="welcome-title">What are we exploring today?</div>
 
             <p>
-              Your documents are ready. Ask a question and let's uncover
-              the insights hidden in your research.
+              Your documents are ready. Ask a question and let's uncover the
+              insights hidden in your research.
             </p>
 
             <div className="suggestion-list">
               {suggestions.map(({ icon: Icon, title, description, prompt }) => (
                 <button
                   key={title}
-                  onClick={() => setQuestion(prompt)}
+                  type="button"
+                  onClick={() => {
+                    setQuestion(prompt)
+                    inputRef?.current?.focus()
+                  }}
                 >
                   <Icon size={16} />
 
@@ -121,7 +131,7 @@ function ChatWindow({
           <div className="filter-chip">
             <span>Searching in {selectedDocumentName}</span>
 
-            <button onClick={onClearSelectedDocument}>
+            <button type="button" onClick={onClearSelectedDocument}>
               ×
             </button>
           </div>
@@ -132,6 +142,9 @@ function ChatWindow({
           setQuestion={setQuestion}
           onSend={onSend}
           isAsking={isAsking}
+          inputRef={inputRef}
+          onAttach={onAttach}
+          uploadLoading={uploadLoading}
         />
 
         <div className="disclaimer">

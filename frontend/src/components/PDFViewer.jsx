@@ -171,7 +171,7 @@ function PDFViewer({
 				onPointerMove={handleResizeMove}
 				onPointerUp={handleResizeEnd}
 				onPointerCancel={handleResizeEnd}
-				title="Trascina per ridimensionare il pannello"
+				title="Drag to resize the panel"
 			/>
 
 			<header className="pdf-viewer-header">

@@ -1,4 +1,3 @@
-
 import { FileSearch, PanelLeftClose, Sparkles, FileText } from 'lucide-react'
 
 function SourcePanel({
